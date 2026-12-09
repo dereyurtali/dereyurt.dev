@@ -367,20 +367,6 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
-.ht-mark-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  border: 1px solid var(--info-bd);
-  background: var(--info-bg);
-  color: var(--info-tx);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 .ht-bar-nav {
   grid-area: nav;
   min-width: 0;
@@ -616,6 +602,38 @@
   }
 }
 
+.ht-grid-4 {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 720px) {
+  .ht-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .ht-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* short cards: title and one sentence */
+.ht-card-flat {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.ht-inline-link {
+  color: var(--info-tx);
+  font-weight: 500;
+}
+
+.ht-modules {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-soft);
+}
+
 /* timeline */
 .ht-tl {
   display: grid;
@@ -751,24 +769,6 @@
   font-size: 14px;
   color: var(--fg-2);
 }
-.ht-step-note {
-  margin-top: 6px;
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--suc-tx);
-}
-.ht-step-note::before {
-  content: '';
-  flex: none;
-  margin-top: 0.45em;
-  width: 8px;
-  height: 4px;
-  border-left: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-}
 
 /* horizontal journey on wide screens */
 @media (min-width: 960px) {
@@ -801,25 +801,6 @@
   }
 }
 
-.ht-seq-cols {
-  display: grid;
-  gap: 32px;
-}
-@media (min-width: 900px) {
-  .ht-seq-cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-}
-.ht-seq-cols > .ht-card > .ht-sub {
-  margin-bottom: 20px;
-}
-
-/* second column continues the numbering of the first */
-.ht-seq[data-start='6'] {
-  counter-reset: step 5;
-}
-
 /* ---------- environments ---------- */
 
 .ht-envs {
@@ -844,6 +825,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.ht-env p {
+  font-size: 14px;
+  color: var(--fg-2);
 }
 .ht-env ul {
   margin: 0;

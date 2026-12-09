@@ -17,7 +17,7 @@ const inter = Inter({
 
 const TITLE = 'Health tech';
 const DESCRIPTION =
-  'Software that runs a real eye hospital every day, and an AI assistant that talks to its patients and books real appointments. Architecture, privacy, on-premise delivery and remote operation.';
+  'Hospital software and an AI patient assistant I build, both running every day at an eye hospital.';
 
 export const metadata: Metadata = {
   title: TITLE,

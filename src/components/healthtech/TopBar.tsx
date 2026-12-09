@@ -81,7 +81,6 @@ export default function TopBar({
       <div className="ht-bar-row">
         <a className="ht-mark" href="#top" onClick={(e) => onJump(e, null)}>
           <span className="ht-mark-name">Ali Dereyurt</span>
-          <span className="ht-mark-tag">Health tech</span>
         </a>
 
         <nav className="ht-bar-nav" aria-label="Sections">

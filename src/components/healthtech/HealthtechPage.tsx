@@ -23,97 +23,45 @@ const TOC = [
 ] as const;
 
 const JOURNEY = [
-  ['Appointment', 'Booked at reception, by phone or from chat.'],
-  ['Visit', 'One patient, many visits; each keeps its own services and payments.'],
-  ['Measurements', 'The nurse records what the doctor asked for.'],
-  ['Doctor', 'Examination, diagnosis, prescriptions, surgery proposal.'],
-  ['Payment', 'Cash desk, packages and receipts tied to the visit.'],
-  ['Surgery', 'Starts only when its preconditions are met.'],
-  ['Follow-up', 'Post-op appointments and recall.'],
+  ['Appointment', 'Reception, phone or chat.'],
+  ['Visit', 'Each visit tracked on its own.'],
+  ['Measurements', 'Ordered by the doctor.'],
+  ['Doctor', 'Diagnosis, prescriptions, surgery plan.'],
+  ['Payment', 'Tied to the visit.'],
+  ['Surgery', 'Starts only when ready.'],
+  ['Follow-up', 'Check-ups and recall.'],
 ] as const;
 
-const MODULES = [
-  'Reception',
-  'Doctor',
-  'Measurements nurse',
-  'Pharmacy',
-  'Surgery',
-  'Billing & cash desk',
-  'Stock & purchasing',
+const MODULES = ['Reception', 'Doctor', 'Measurements', 'Pharmacy', 'Surgery', 'Billing', 'Stock & purchasing'] as const;
+
+const TOOLS = ['Doctors', 'Availability', 'Find or add patient', 'Book', 'Prices', 'Hand to a person'] as const;
+
+const RELEASE = [
+  ['Tested', 'Every change, before it merges.'],
+  ['Tried on staging', 'Installed and run through a real clinical flow.'],
+  ['Same-version gate', 'All tests green on that exact version.'],
+  ['Released daily', 'Published only after the gate passes.'],
+  ['Installed overnight', 'After a verified backup and a trial migration.'],
+  ['Health check', 'On failure it rolls back if safe, or stops and alerts.'],
 ] as const;
 
-const TOOLS = [
-  'Doctor list',
-  'Availability',
-  'Find or create patient',
-  'Book appointment',
-  'Service price',
-  'Hand off to a human',
+const ONBOARD = [
+  ['Issue a code', 'Single-use and expiring: an invitation, not a key.'],
+  ['Run one command', 'On the hospital server. The installer holds no secrets.'],
+  ['A person approves', 'Until then, the server receives nothing.'],
+  ['Keys made on site', 'Generated on the server. We never see them.'],
+  ['Check and go live', 'Self-test, address and certificate. No backup, no go-live.'],
 ] as const;
 
-const RELEASE_CI = [
-  ['Pull request checks', 'Lint, strict types, build and unit tests for what changed.'],
-  ['Merge to main', 'Small squash-merged changes; nothing else reaches the clinic.'],
-  ['Staging updates itself', 'Smoke test confirms the installed commit, then a real clinical flow runs.'],
-  ['Same-commit gate', 'Unit, API end-to-end and browser tests must all be green on that exact commit.'],
-  ['Release image', 'Only then does the production image tag move forward.'],
-] as const;
-
-const RELEASE_CLINIC = [
-  ['Pull, nightly', 'The clinic server fetches the verified release itself.'],
-  ['Backup, verified', 'Snapshot taken and checked before anything changes.'],
-  ['Migration rehearsal', 'The migration is tried first, on the server, before the real one.'],
-  ['Migrate and start', 'Schema migrated, services started.'],
-  ['Health check, safe rollback', 'If it fails, the previous version comes back when the schema allows it; otherwise it stops and alerts.'],
-] as const;
-
-const ONBOARD: { title: string; body: string; note: string }[] = [
-  {
-    title: 'Create the clinic in the central panel',
-    body: 'An installation code is issued with it and shared with the clinic.',
-    note: 'The code is an invitation, not an identity: single-use, expiring, revocable.',
-  },
-  {
-    title: 'Run one command on the clinic server',
-    body: 'macOS or Linux. It checks prerequisites and fingerprints the machine.',
-    note: 'The public installer carries no secrets.',
-  },
-  {
-    title: 'The server enrols and waits',
-    body: 'It appears in the panel as “awaiting approval”.',
-    note: 'Until a person approves it, the server receives nothing.',
-  },
-  {
-    title: 'A person approves it',
-    body: 'Only now does the server get its own token for telemetry and instructions.',
-    note: 'One token per server, revocable from one place.',
-  },
-  {
-    title: 'Secrets are generated on the server',
-    body: 'Database password, signing and encryption keys are created there and stay there.',
-    note: 'The central platform never sees them; compromising it does not unlock clinic data.',
-  },
-  {
-    title: 'Pull, start, self-test',
-    body: 'Images pulled, services started, health checked. Nightly update and backup jobs are installed and verified.',
-    note: 'A failed step stops loudly. No backup target, no go-live.',
-  },
-  {
-    title: 'An address and a certificate, by proxy',
-    body: 'The server asks the central platform to keep its name pointed at it and to answer the certificate challenge.',
-    note: 'The server holds no DNS credentials; each server may only change its own names.',
-  },
-];
-
-const COUNTERS: { to: number; prefix?: string; suffix?: string; label: string; dark?: boolean; group?: boolean }[] = [
-  { to: 9000, suffix: '+', label: 'automated tests', dark: true, group: true },
+const COUNTERS: { to?: number; text?: string; suffix?: string; label: string; dark?: boolean; group?: boolean }[] = [
+  { to: 9000, suffix: '+', label: 'automated tests: unit, API, browser', dark: true, group: true },
+  { to: 190, label: 'database access rules' },
   { to: 188, label: 'data models' },
-  { to: 269, label: 'migrations' },
-  { to: 190, label: 'row-level security policies' },
-  { to: 17, label: 'CI workflows, self-hosted runners' },
+  { to: 17, label: 'CI pipelines on our own runners' },
   { to: 1700, suffix: '+', label: 'commits', group: true },
   { to: 400, suffix: '+', label: 'recorded product decisions' },
-  { to: 2, label: 'hospitals: one live, one signed' },
+  { text: '6:01 → 3:16', label: 'PR check time, minutes' },
+  { text: '91 s → 9 s', label: 'test setup time' },
 ];
 
 /* ------------------------------------------------------------------ helpers */
@@ -139,17 +87,19 @@ function FlowLink({ label, reverse }: { label: ReactNode; reverse?: boolean }) {
   );
 }
 
-function SectionHead({ eyebrow, title, lede }: { eyebrow: string; title: string; lede: ReactNode }) {
+function Head({ id, eyebrow, title, lede }: { id: string; eyebrow: string; title: string; lede?: string }) {
   return (
     <header className="ht-head" data-ht-reveal>
       <p className="ht-eyebrow">{eyebrow}</p>
-      <h2 className="ht-h2">{title}</h2>
-      <p className="ht-lede">{lede}</p>
+      <h2 id={id} className="ht-h2">
+        {title}
+      </h2>
+      {lede && <p className="ht-lede">{lede}</p>}
     </header>
   );
 }
 
-function Step({ title, body, note }: { title: string; body: string; note?: string }) {
+function Step({ title, body }: { title: string; body: string }) {
   return (
     <li className="ht-step" data-ht-step>
       <span className="ht-step-conn" aria-hidden />
@@ -157,9 +107,17 @@ function Step({ title, body, note }: { title: string; body: string; note?: strin
       <div className="ht-step-body">
         <strong>{title}</strong>
         <span>{body}</span>
-        {note && <span className="ht-step-note">{note}</span>}
       </div>
     </li>
+  );
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="ht-card ht-card-flat" data-ht-reveal>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </div>
   );
 }
 
@@ -184,7 +142,7 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
         ScrollTrigger.create({
           trigger: section,
           // The last section is short and can never reach 40% of the viewport.
-          start: id === 'contact' ? 'top 85%' : 'top 40%',
+          start: id === 'contact' ? 'top 60%' : 'top 40%',
           end: 'bottom 40%',
           onToggle: (self) => setActive((cur) => (self.isActive ? id : cur === id ? '' : cur)),
         });
@@ -309,29 +267,29 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
               <p data-hero>
                 <span className="ht-badge" data-tone="suc">
                   <span className="ht-dot-live" aria-hidden />
-                  In production at an international eye hospital
+                  Live at an international eye hospital
                 </span>
               </p>
               <h1 id="ht-title" data-hero>
                 Health tech I build
               </h1>
               <p className="ht-lede" data-hero>
-                Software that runs a real eye hospital every day, and an AI assistant that talks to its patients and
-                books real appointments.
+                Software that runs an eye hospital every day, and an AI assistant that books its patients&rsquo;
+                appointments.
               </p>
 
               <div className="ht-stats" data-hero>
                 <div className="ht-stat is-dark">
                   <b>90%+</b>
-                  <span>less manual patient-communication work</span>
+                  <span>less manual work in patient messaging</span>
                 </div>
                 <div className="ht-stat">
                   <b>24/7</b>
-                  <span>patient support over chat</span>
+                  <span>patient support</span>
                 </div>
                 <div className="ht-stat">
                   <b>10 roles</b>
-                  <span>one hospital information system</span>
+                  <span>in one hospital system</span>
                 </div>
                 <div className="ht-stat">
                   <b>3 languages</b>
@@ -344,15 +302,7 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- timeline */}
           <section id="timeline" className="ht-section" aria-labelledby="h-timeline">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">Timeline</p>
-                <h2 id="h-timeline" className="ht-h2">
-                  From patient chat to the whole hospital
-                </h2>
-                <p className="ht-lede">
-                  First the hospital&rsquo;s patient communication, then the system the hospital runs on.
-                </p>
-              </header>
+              <Head id="h-timeline" eyebrow="Timeline" title="Two projects, one hospital" />
 
               <div className="ht-tl">
                 <article className="ht-card" data-ht-reveal>
@@ -360,30 +310,26 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                     <span>Oct 2025 – Jan 2026</span>
                     <span className="ht-badge">Contract</span>
                   </p>
-                  <h3>AI automation for patient communication</h3>
+                  <h3>AI for patient messaging</h3>
                   <ul>
-                    <li>
-                      An LLM conversation agent in production: multi-turn dialogue, intent classification, context across
-                      sessions, appointment booking.
-                    </li>
-                    <li>CRM, Google Workspace and the EHR connected with n8n over REST, OAuth 2.0 and webhooks.</li>
-                    <li>A computer-vision pipeline for patient documents.</li>
+                    <li>A chat agent that answers patients and books appointments.</li>
+                    <li>Linked to the CRM, Google Workspace and patient records with n8n.</li>
+                    <li>Computer vision reads patient documents.</li>
                   </ul>
-                  <p className="ht-result">90%+ less manual workload · 24/7 patient support</p>
+                  <p className="ht-result">90%+ less manual work · 24/7 support</p>
                 </article>
 
                 <article className="ht-card" data-ht-reveal>
                   <p className="ht-tl-date">
                     <span>Jan 2026 – now</span>
                     <span className="ht-badge" data-tone="info">
-                      Two-engineer team
+                      Two engineers
                     </span>
                   </p>
-                  <h3>AirMed, a hospital information system</h3>
+                  <h3>AirMed hospital system</h3>
                   <ul>
                     <li>Built with one other engineer at DNA Software Solutions.</li>
-                    <li>In production at one eye hospital; a second hospital is signed.</li>
-                    <li>Runs on the clinic&rsquo;s own server, operated remotely from a central platform.</li>
+                    <li>Runs on the hospital&rsquo;s own server.</li>
                   </ul>
                   <p className="ht-result">1 hospital live · 1 signed</p>
                 </article>
@@ -394,28 +340,20 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- airmed */}
           <section id="airmed" className="ht-section" aria-labelledby="h-airmed">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">AirMed HBYS</p>
-                <h2 id="h-airmed" className="ht-h2">
-                  One system for the whole patient journey
-                </h2>
-                <p className="ht-lede">
-                  Patient, appointment and visit are separate things, so care, payments and services stay attached to the
-                  visit they belong to.
-                </p>
-              </header>
+              <Head
+                id="h-airmed"
+                eyebrow="AirMed"
+                title="One system, the whole patient journey"
+                lede="Every visit keeps its own care, payments and services."
+              />
 
               <div className="ht-card" data-ht-reveal>
-                <p className="ht-sub">Patient journey</p>
                 <ol className="ht-seq ht-seq--row" data-ht-seq>
                   {JOURNEY.map(([t, b]) => (
                     <Step key={t} title={t} body={b} />
                   ))}
                 </ol>
-              </div>
-
-              <div className="ht-grid-2" style={{ marginTop: 20 }}>
-                <div className="ht-card" data-ht-reveal>
+                <div className="ht-modules">
                   <p className="ht-sub">Modules</p>
                   <div className="ht-chips">
                     {MODULES.map((m) => (
@@ -425,20 +363,6 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                     ))}
                   </div>
                 </div>
-                <div className="ht-stats" data-ht-reveal style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-                  <div className="ht-stat">
-                    <b className="ht-num" data-count="10">
-                      10
-                    </b>
-                    <span>staff roles, permissions checked on the server</span>
-                  </div>
-                  <div className="ht-stat">
-                    <b className="ht-num" data-count="3">
-                      3
-                    </b>
-                    <span>languages: Turkish, Russian, Tajik</span>
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -446,15 +370,12 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- assistant */}
           <section id="assistant" className="ht-section" aria-labelledby="h-assistant">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">AI patient assistant</p>
-                <h2 id="h-assistant" className="ht-h2">
-                  An assistant that books real appointments
-                </h2>
-                <p className="ht-lede">
-                  In production: it answers patients over messaging channels and books into the live schedule, from chat.
-                </p>
-              </header>
+              <Head
+                id="h-assistant"
+                eyebrow="AI assistant"
+                title="An assistant that books real appointments"
+                lede="It answers patients in chat and books straight into the live schedule."
+              />
 
               <figure className="ht-video" data-ht-reveal>
                 <video
@@ -469,34 +390,34 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                 >
                   <source src="/healthtech/ai-assistant-2x.mp4" type="video/mp4" />
                 </video>
-                <figcaption>From first message to a booked appointment, played at 2× speed. A demo: names and amounts are illustrative.</figcaption>
+                <figcaption>First message to confirmed booking, at 2× speed. Names are illustrative.</figcaption>
               </figure>
 
-              <div className="ht-arch" data-ht-chain aria-label="Assistant architecture">
+              <div className="ht-arch" data-ht-chain aria-label="How the assistant works">
                 <div className="ht-card ht-lit" data-ht-reveal>
                   <p className="ht-arch-label">1 · Channel</p>
-                  <h3>Messaging channels</h3>
-                  <p>A swappable channel layer brings each patient message in.</p>
+                  <h3>Messaging apps</h3>
+                  <p>Channels can be swapped.</p>
                 </div>
                 <div className="ht-arrow" aria-hidden>
                   <ArrowRight />
                 </div>
 
                 <div className="ht-card ht-lit" data-ht-reveal>
-                  <p className="ht-arch-label">2 · Orchestrator</p>
-                  <h3>Three phases per turn</h3>
+                  <p className="ht-arch-label">2 · Core</p>
+                  <h3>AI never blocks the hospital</h3>
                   <ol className="ht-phases">
                     <li className="ht-phase">
-                      <b>Read transaction</b>
-                      <span>Load conversation, patient and settings.</span>
+                      <b>Read</b>
+                      <span>Patient and schedule.</span>
                     </li>
                     <li className="ht-phase is-model">
-                      <b>Model loop, no open transaction</b>
-                      <span>Provider-agnostic: Anthropic or OpenRouter. The model calls tools.</span>
+                      <b>Think</b>
+                      <span>Anthropic or OpenRouter; no database lock held.</span>
                     </li>
                     <li className="ht-phase">
-                      <b>Write transaction</b>
-                      <span>Persist the reply and every action together.</span>
+                      <b>Save</b>
+                      <span>Reply and actions together.</span>
                     </li>
                   </ol>
                 </div>
@@ -505,8 +426,8 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                 </div>
 
                 <div className="ht-card ht-lit" data-ht-reveal>
-                  <p className="ht-arch-label">3 · Tools</p>
-                  <h3>Six tools</h3>
+                  <p className="ht-arch-label">3 · Actions</p>
+                  <h3>Six allowed actions</h3>
                   <div className="ht-chips">
                     {TOOLS.map((t) => (
                       <span key={t} className="ht-chip">
@@ -520,27 +441,18 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                 </div>
 
                 <div className="ht-card ht-lit" data-ht-reveal>
-                  <p className="ht-arch-label">4 · Governance</p>
-                  <h3>Audit and handoff</h3>
+                  <p className="ht-arch-label">4 · Oversight</p>
+                  <h3>Every action logged</h3>
                   <ul className="ht-list">
-                    <li>Every action audited, 7 action types.</li>
-                    <li>Staff take a conversation over and give it back.</li>
-                    <li>On error, the patient goes to a human.</li>
+                    <li>Staff can take over any chat.</li>
+                    <li>Errors go to a person.</li>
                   </ul>
                 </div>
               </div>
 
               <div className="ht-grid-2" style={{ marginTop: 20 }}>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Prompt and knowledge base in the database</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Versioned with revisions and edited from an admin screen. A change needs no deploy.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Provider keys are write-only</h3>
-                  <p style={{ marginTop: 6 }}>Encrypted with AES-256-GCM. The API accepts a key but never returns it.</p>
-                </div>
+                <Card title="Edited without a release">Staff update its instructions and knowledge, with history.</Card>
+                <Card title="Keys stay locked">AI provider keys are encrypted (AES-256-GCM) and never shown again.</Card>
               </div>
             </div>
           </section>
@@ -548,74 +460,13 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- trust */}
           <section id="trust" className="ht-section" aria-labelledby="h-trust">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">Trust &amp; privacy</p>
-                <h2 id="h-trust" className="ht-h2">
-                  Patient data stays in the clinic
-                </h2>
-                <p className="ht-lede">
-                  Isolation is enforced by the database, and what may leave the clinic is written down and tested.
-                </p>
-              </header>
+              <Head id="h-trust" eyebrow="Privacy" title="Patient data stays in the hospital" />
 
-              <div className="ht-stats" data-ht-reveal style={{ marginBottom: 20 }}>
-                <div className="ht-stat is-dark">
-                  <b className="ht-num" data-count="190">
-                    190
-                  </b>
-                  <span>row-level security policies</span>
-                </div>
-                <div className="ht-stat">
-                  <b className="ht-num" data-count="188">
-                    188
-                  </b>
-                  <span>data models</span>
-                </div>
-                <div className="ht-stat">
-                  <b className="ht-num" data-count="269">
-                    269
-                  </b>
-                  <span>migrations</span>
-                </div>
-                <div className="ht-stat">
-                  <b>2 realms</b>
-                  <span>clinic and platform sign-in, separate secrets</span>
-                </div>
-              </div>
-
-              <div className="ht-grid-3">
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Tenant isolation in PostgreSQL</h3>
-                  <p style={{ marginTop: 6 }}>Row-level security decides what each request can read, not application code alone.</p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Allowlist PII scrubber</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Logs, error reports and telemetry pass through it, so patient data cannot leave the clinic.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>A written egress contract</h3>
-                  <p style={{ marginTop: 6 }}>Everything the clinic may send out is listed, and tests hold the code to the list.</p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Admin behind VPN, with TOTP</h3>
-                  <p style={{ marginTop: 6 }}>
-                    The central platform has its own sign-in, mandatory TOTP and step-up for critical actions.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Secrets stay where they are made</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Generated on the clinic server and kept on an encrypted volume. Commits are scanned for leaked secrets.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>No silent failures</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Background jobs never swallow errors; each failure leaves one visible log line, without secrets.
-                  </p>
-                </div>
+              <div className="ht-grid-4">
+                <Card title="Separated by the database">PostgreSQL row-level security keeps each hospital&rsquo;s data apart.</Card>
+                <Card title="Nothing personal leaves">Logs are filtered; what may leave is listed and tested.</Card>
+                <Card title="Locked-down admin">Separate login, VPN only, two-factor codes required.</Card>
+                <Card title="Keys stay on site">Created on the hospital server; code is scanned for leaks.</Card>
               </div>
             </div>
           </section>
@@ -623,27 +474,20 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- delivery */}
           <section id="delivery" className="ht-section" aria-labelledby="h-delivery">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">On-premise by design</p>
-                <h2 id="h-delivery" className="ht-h2">
-                  From laptop to clinic
-                </h2>
-                <p className="ht-lede">
-                  The hospital runs on its own server and keeps working without internet. Releases travel one way, through
-                  three environments, and data never travels back.
-                </p>
-              </header>
+              <Head
+                id="h-delivery"
+                eyebrow="Delivery"
+                title="From laptop to hospital, safely"
+                lede="Changes move one way; patient data never moves back."
+              />
 
               <div className="ht-envs" data-ht-chain>
                 <div className="ht-card ht-env ht-lit" data-ht-reveal>
                   <header>
                     <h3>Development</h3>
-                    <span className="ht-badge">Synthetic data</span>
+                    <span className="ht-badge">Test data</span>
                   </header>
-                  <ul>
-                    <li>Each change in its own branch and worktree.</li>
-                    <li>Tests run on isolated databases.</li>
-                  </ul>
+                  <p>Every change isolated and tested.</p>
                 </div>
                 <div className="ht-arrow" aria-hidden>
                   <ArrowRight />
@@ -652,14 +496,10 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                   <header>
                     <h3>Staging</h3>
                     <span className="ht-badge" data-tone="info">
-                      Our own server
+                      Our server
                     </span>
                   </header>
-                  <ul>
-                    <li>Same machine as the self-hosted CI runners.</li>
-                    <li>Updates itself on every merge to main.</li>
-                    <li>A smoke test checks the installed commit.</li>
-                  </ul>
+                  <p>Updates on every merge and confirms the installed version.</p>
                 </div>
                 <div className="ht-arrow" aria-hidden>
                   <ArrowRight />
@@ -668,53 +508,24 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                   <header>
                     <h3>Production</h3>
                     <span className="ht-badge" data-tone="suc">
-                      Clinic server
+                      Hospital server
                     </span>
                   </header>
-                  <ul>
-                    <li>Only real patient data, only code from main.</li>
-                    <li>Pulls a verified release nightly.</li>
-                    <li>Nothing is copied back to staging, not even masked.</li>
-                  </ul>
+                  <p>Real data only. Keeps working without internet.</p>
                 </div>
               </div>
 
-              <div className="ht-seq-cols">
-                <div className="ht-card" data-ht-reveal>
-                  <p className="ht-sub">Before a release · CI and staging</p>
-                  <ol className="ht-seq" data-ht-seq>
-                    {RELEASE_CI.map(([t, b]) => (
-                      <Step key={t} title={t} body={b} />
-                    ))}
-                  </ol>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <p className="ht-sub">At the clinic · overnight</p>
-                  <ol className="ht-seq" data-ht-seq data-start="6">
-                    {RELEASE_CLINIC.map(([t, b]) => (
-                      <Step key={t} title={t} body={b} />
-                    ))}
-                  </ol>
-                </div>
+              <div className="ht-card" data-ht-reveal>
+                <ol className="ht-seq ht-seq--row" data-ht-seq>
+                  {RELEASE.map(([t, b]) => (
+                    <Step key={t} title={t} body={b} />
+                  ))}
+                </ol>
               </div>
 
-              <div className="ht-grid-3" style={{ marginTop: 20 }}>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>A daily release</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Once a day the pipeline pins main, runs the full gate on that commit, verifies staging and publishes.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Restore is rehearsed</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Restore and rollback are rehearsed in CI on an isolated database, and restore again on the clinic server.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>An emergency stop</h3>
-                  <p style={{ marginTop: 6 }}>One switch halts clinic releases; the clinic keeps running its current version.</p>
-                </div>
+              <div className="ht-grid-2" style={{ marginTop: 20 }}>
+                <Card title="Restore is practised">Restore and rollback are rehearsed regularly, away from live data.</Card>
+                <Card title="One switch stops releases">The hospital keeps running its current version.</Card>
               </div>
             </div>
           </section>
@@ -722,20 +533,17 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- onboarding */}
           <section id="onboarding" className="ht-section" aria-labelledby="h-onboarding">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">Bringing a new clinic online</p>
-                <h2 id="h-onboarding" className="ht-h2">
-                  One code, one command, one approval
-                </h2>
-                <p className="ht-lede">
-                  A new clinic&rsquo;s server installs and registers itself. People decide; automation does the rest.
-                </p>
-              </header>
+              <Head
+                id="h-onboarding"
+                eyebrow="New clinic"
+                title="One code brings a hospital online"
+                lede="People approve; the server sets itself up."
+              />
 
               <div className="ht-card" data-ht-reveal>
-                <ol className="ht-seq" data-ht-seq>
-                  {ONBOARD.map((s) => (
-                    <Step key={s.title} title={s.title} body={s.body} note={s.note} />
+                <ol className="ht-seq ht-seq--row" data-ht-seq>
+                  {ONBOARD.map(([t, b]) => (
+                    <Step key={t} title={t} body={b} />
                   ))}
                 </ol>
               </div>
@@ -745,100 +553,65 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- operations */}
           <section id="operations" className="ht-section" aria-labelledby="h-operations">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">Operating it remotely</p>
-                <h2 id="h-operations" className="ht-h2">
-                  The clinic only ever calls out
-                </h2>
-                <p className="ht-lede">
-                  No inbound port on the clinic network. The central platform never connects to a clinic; clinics push
-                  their status and pull their instructions.
-                </p>
-              </header>
+              <Head
+                id="h-operations"
+                eyebrow="Operations"
+                title="The hospital only connects outward"
+                lede="No incoming connections. Our platform never reaches in."
+              />
 
               <div className="ht-map" data-ht-chain>
                 <div className="ht-card ht-lit" data-ht-reveal>
                   <span className="ht-badge" data-tone="suc">
-                    Clinic server
+                    Hospital server
                   </span>
                   <h3>Runs the hospital</h3>
                   <ul className="ht-list">
-                    <li>Patient data and raw logs stay here.</li>
-                    <li>Pushes health, version and backup status.</li>
-                    <li>Pulls releases and instructions.</li>
+                    <li>Patient data stays here.</li>
+                    <li>Sends status, fetches updates.</li>
                   </ul>
                 </div>
 
-                <FlowLink label="outbound only · numbers, no patient data" />
+                <FlowLink label="outbound only · no patient data" />
 
                 <div className="ht-card ht-lit" data-ht-reveal>
                   <span className="ht-badge" data-tone="info">
                     DNA Admin
                   </span>
-                  <h3>The central platform</h3>
+                  <h3>Central platform</h3>
                   <ul className="ht-list">
-                    <li>Separate from the clinic app, with its own sign-in.</li>
-                    <li>Clinic onboarding, fleet view, maintenance and notices.</li>
-                    <li>Feature requests: triaged here, status returned to the clinic.</li>
+                    <li>Onboarding, fleet status, staff requests.</li>
+                    <li>Separate from the hospital app.</li>
                   </ul>
                 </div>
 
-                <FlowLink label="VPN only · TOTP" reverse />
+                <FlowLink label="VPN · two-factor" reverse />
 
                 <div className="ht-card ht-lit" data-ht-reveal>
                   <span className="ht-badge">Engineers</span>
-                  <h3>A VPN hub we run</h3>
+                  <h3>Our own VPN</h3>
                   <ul className="ht-list">
-                    <li>WireGuard, and AmneziaWG where networks block plain WireGuard.</li>
-                    <li>SSH with keys and a separate user per machine.</li>
-                    <li>The key list is signed outside the platform.</li>
+                    <li>WireGuard; AmneziaWG where it is blocked.</li>
+                    <li>Signed SSH keys, one user per machine.</li>
                   </ul>
                 </div>
               </div>
 
-              <div className="ht-grid-3" style={{ marginTop: 20 }}>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Fleet telemetry</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Each clinic server reports health, version, database and backup state as counts and numbers only.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Feature requests loop</h3>
-                  <p style={{ marginTop: 6 }}>
-                    A request leaves the clinic scrubbed, without the requester&rsquo;s identity; the answer &ldquo;shipped in
-                    vX&rdquo; comes back as a notification.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Error tracking</h3>
-                  <p style={{ marginTop: 6 }}>Crashes go to self-hosted GlitchTip, after the PII scrubber.</p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Staging status page</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Runners, queue and deploys at a glance. The server pushes its status out; the page is a single file with
-                    no libraries.{' '}
-                    <a
-                      href="https://github.com/dereyurtali/airmed-monitor"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: 'var(--info-tx)', fontWeight: 500 }}
-                    >
-                      Source on GitHub
-                    </a>
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Backups you can trust</h3>
-                  <p style={{ marginTop: 6 }}>
-                    Nightly, encrypted, to a disk the clinic controls. Each run is verified, and restore is rehearsed.
-                  </p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <h3>Security scans</h3>
-                  <p style={{ marginTop: 6 }}>Secret scanning on every commit, plus nightly dependency audit and static analysis.</p>
-                </div>
+              <div className="ht-grid-4" style={{ marginTop: 20 }}>
+                <Card title="Fleet status">Health, version and backups, sent as numbers only.</Card>
+                <Card title="Staff requests">Sent without names; staff hear back when it ships.</Card>
+                <Card title="No silent failures">Every failure is logged; crash reports carry no personal data.</Card>
+                <Card title="Public status page">
+                  Live view of our test server and deploys.{' '}
+                  <a
+                    href="https://github.com/dereyurtali/airmed-monitor"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ht-inline-link"
+                  >
+                    Source
+                  </a>
+                </Card>
               </div>
             </div>
           </section>
@@ -846,46 +619,31 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
           {/* ---------------------------------------------------------- engineering */}
           <section id="engineering" className="ht-section" aria-labelledby="h-engineering">
             <div className="ht-wrap">
-              <header className="ht-head" data-ht-reveal>
-                <p className="ht-eyebrow">Engineering behind it</p>
-                <h2 id="h-engineering" className="ht-h2">
-                  Measured, gated, repeatable
-                </h2>
-                <p className="ht-lede">
-                  A release needs every suite green on the same commit. Development runs as one orchestrator with three to
-                  five parallel coding agents.
-                </p>
-              </header>
+              <Head
+                id="h-engineering"
+                eyebrow="Engineering"
+                title="Measured and repeatable"
+                lede="Two engineers, working with 3–5 AI coding agents in parallel."
+              />
 
               <div className="ht-stats" data-ht-reveal>
                 {COUNTERS.map((c) => (
                   <div key={c.label} className={`ht-stat${c.dark ? ' is-dark' : ''}`}>
                     <b className="ht-num">
-                      <span data-count={c.to} data-group={c.group ? '1' : undefined}>
-                        {format(c.to, c.group)}
-                      </span>
-                      {c.suffix}
+                      {c.to !== undefined ? (
+                        <>
+                          <span data-count={c.to} data-group={c.group ? '1' : undefined}>
+                            {format(c.to, c.group)}
+                          </span>
+                          {c.suffix}
+                        </>
+                      ) : (
+                        c.text
+                      )}
                     </b>
                     <span>{c.label}</span>
                   </div>
                 ))}
-              </div>
-
-              <div className="ht-grid-2" style={{ marginTop: 20 }}>
-                <div className="ht-card" data-ht-reveal>
-                  <p className="ht-meta">PR checks for a web-only change</p>
-                  <p style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--fg)', marginTop: 4 }}>
-                    <span className="ht-num">6:01 → 3:16</span>
-                  </p>
-                  <p style={{ marginTop: 4 }}>Only the affected workspaces run; main always runs everything.</p>
-                </div>
-                <div className="ht-card" data-ht-reveal>
-                  <p className="ht-meta">End-to-end test setup</p>
-                  <p style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--fg)', marginTop: 4 }}>
-                    <span className="ht-num">91 s → 9 s</span>
-                  </p>
-                  <p style={{ marginTop: 4 }}>Unit, API end-to-end on real PostgreSQL, and browser tests.</p>
-                </div>
               </div>
             </div>
           </section>
@@ -895,9 +653,8 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
             <div className="ht-wrap ht-close" data-ht-reveal>
               <p className="ht-eyebrow">Contact</p>
               <h2 id="h-contact" className="ht-h2">
-                Happy to walk through any of it
+                Happy to walk you through it
               </h2>
-              <p className="ht-lede">The architecture, the agent, or how it is run day to day.</p>
               <div className="ht-actions">
                 <a className="ht-btn ht-btn-pri" href="mailto:ali@dereyurt.dev">
                   ali@dereyurt.dev
