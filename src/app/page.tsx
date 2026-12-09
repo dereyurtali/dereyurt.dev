@@ -975,12 +975,19 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="mt-10" data-reveal>
+            <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4" data-reveal>
               <Link
                 href="/airmed"
                 className="label-link group gap-3 font-mono text-xs tracking-[0.14em] text-signal"
               >
                 SEE THE FULL PIPELINE, ANIMATED
+                <span className="transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+              <Link
+                href="/healthtech"
+                className="label-link group gap-3 font-mono text-xs tracking-[0.14em] text-ink-dim transition-colors hover:text-signal"
+              >
+                ALL MY HEALTH TECH WORK, ON ONE PAGE
                 <span className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
             </div>

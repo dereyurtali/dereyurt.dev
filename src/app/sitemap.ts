@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '', priority: 1 },
     { path: '/research', priority: 0.9 },
     { path: '/airmed', priority: 0.8 },
+    { path: '/healthtech', priority: 0.9 },
     { path: '/parameter', priority: 0.8 },
     { path: '/cv', priority: 0.8 },
     { path: '/turksat-muy-2022', priority: 0.7 },
