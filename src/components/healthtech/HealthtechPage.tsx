@@ -270,8 +270,10 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                   Live at an international eye hospital
                 </span>
               </p>
+              {/* non-breaking spaces leave one break point, so narrow phones get
+                  "Health tech / I build" and never a one-word line */}
               <h1 id="ht-title" data-hero>
-                Health tech I build
+                Health{'\u00a0'}tech I{'\u00a0'}build
               </h1>
               <p className="ht-lede" data-hero>
                 Software that runs an eye hospital every day, and an AI assistant that books its patients&rsquo;

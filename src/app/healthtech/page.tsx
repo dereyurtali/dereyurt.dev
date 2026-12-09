@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import HealthtechPage from '@/components/healthtech/HealthtechPage';
 import './healthtech.css';
@@ -19,6 +19,15 @@ const TITLE = 'Health tech';
 const DESCRIPTION =
   'Hospital software and an AI patient assistant I build, both running every day at an eye hospital.';
 
+// The share image comes from opengraph-image.tsx / twitter-image.tsx next to this file.
+
+// Light page, light browser chrome; most readers arrive from a chat app on a phone.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#fbfbfb',
+};
+
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
@@ -28,20 +37,11 @@ export const metadata: Metadata = {
     url: '/healthtech',
     title: 'Health tech I build — Ali Dereyurt',
     description: DESCRIPTION,
-    images: [
-      {
-        url: '/videos/fig-satellite-poster.jpg',
-        width: 1280,
-        height: 720,
-        alt: 'Ali Dereyurt — computer engineer',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Health tech I build — Ali Dereyurt',
     description: DESCRIPTION,
-    images: ['/videos/fig-satellite-poster.jpg'],
   },
 };
 

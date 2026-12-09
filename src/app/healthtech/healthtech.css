@@ -173,6 +173,7 @@
   height: 38vw;
   right: -10vw;
   top: 10vh;
+  top: 10svh;
   background: #e2dbff;
 }
 .ht-fields .f3 {
@@ -314,7 +315,7 @@
   border-bottom-color: var(--border-soft);
   box-shadow: 0 1px 12px rgb(0 0 0 / 0.04);
 }
-@supports (backdrop-filter: blur(8px)) {
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
   .ht-bar.is-scrolled {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1074,4 +1075,140 @@
 
 .ht-foot {
   border-top: 1px solid var(--border-soft);
+}
+
+/* ==========================================================================
+   Phones, tablets and short landscape screens (< 1100px). Desktop is untouched.
+   The page is mostly opened from a chat app's in-app browser, so: readable body
+   text without zoom, 44px touch targets, a bar that stays small in landscape.
+   ========================================================================== */
+
+@media (max-width: 1099px) {
+  .ht {
+    font-size: 16px;
+    overflow-wrap: break-word;
+  }
+  .ht-card p,
+  .ht-tl li,
+  .ht-step-body span,
+  .ht-env p,
+  .ht-env li,
+  .ht-list li,
+  .ht-phase span {
+    font-size: 16px;
+  }
+  .ht-step-body strong {
+    font-size: 16px;
+  }
+  .ht-badge,
+  .ht-chip,
+  .ht-arch-label,
+  .ht-link span {
+    font-size: 13px;
+  }
+  .ht-mark-name {
+    font-size: 16px;
+  }
+  .ht-foot-row {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .ht-bar-nav a:active {
+    background: var(--surface-warm);
+  }
+
+  /* arrows point down wherever the diagram is stacked */
+  .ht-arch .ht-arrow svg {
+    transform: rotate(90deg);
+  }
+}
+
+/* notched phones in landscape: keep content clear of the cut-outs */
+@media (max-width: 639px) {
+  .ht-bar-row,
+  .ht-wrap {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .ht-bar-row,
+  .ht-wrap {
+    padding-left: max(32px, env(safe-area-inset-left));
+    padding-right: max(32px, env(safe-area-inset-right));
+  }
+}
+
+/* the architecture diagram only runs sideways from 1024px; keep its arrows
+   pointing down in the 900-1023 band where the other flows already turn */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .ht-arch .ht-arrow svg {
+    transform: none;
+  }
+}
+
+/* touch: every target at least 44px */
+@media (pointer: coarse) {
+  .ht-bar-nav a,
+  .ht-bar-cta {
+    min-height: 44px;
+  }
+  .ht-bar-nav .ht-bar-pill {
+    height: 44px;
+  }
+  .ht-foot-row a {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .ht-inline-link {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+    padding-inline: 4px;
+    margin-inline: -4px;
+  }
+}
+
+/* short landscape phones: one row, so the bar never eats the screen */
+@media (max-width: 1099px) and (max-height: 500px) {
+  .ht-bar-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'mark nav cta';
+  }
+  .ht-mark {
+    min-height: 48px;
+  }
+  .ht-bar-nav {
+    margin-inline: 0;
+  }
+  .ht-bar-nav ol {
+    padding: 0 8px;
+    align-items: center;
+  }
+  .ht-hero {
+    padding-top: 40px;
+  }
+}
+
+/* narrow phones: stat tiles become one compact row each, so long values
+   like "6:01 → 3:16" or "3 languages" never have to break */
+@media (max-width: 419px) {
+  .ht-stats,
+  .ht-hero .ht-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ht-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .ht-stat b {
+    flex: none;
+    font-size: 24px;
+  }
+  .ht-stat > span {
+    font-size: 14px;
+  }
 }
