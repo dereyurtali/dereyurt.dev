@@ -66,11 +66,21 @@ const COUNTERS: { to?: number; text?: string; suffix?: string; label: string; da
 
 /* ------------------------------------------------------------------ helpers */
 
+/**
+ * Connector between diagram boxes. Wide screens show the sideways arrow; where the
+ * boxes stack, CSS swaps in a short vertical line on the cards' inner left edge.
+ */
 function ArrowRight() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden>
-      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <>
+      <svg className="ht-arrow-h" viewBox="0 0 20 20" fill="none" aria-hidden>
+        <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <svg className="ht-conn-v" viewBox="0 0 14 40" preserveAspectRatio="none" aria-hidden>
+        <path className="ht-conn-line" d="M7 0V31" />
+        <path className="ht-conn-head" d="M2 30l5 8 5-8z" />
+      </svg>
+    </>
   );
 }
 
@@ -78,9 +88,22 @@ function ArrowRight() {
 function FlowLink({ label, reverse }: { label: ReactNode; reverse?: boolean }) {
   return (
     <div className="ht-link" data-ht-reveal>
-      <svg viewBox="0 0 116 18" aria-hidden style={reverse ? { scale: '-1 1' } : undefined}>
+      <svg className="ht-link-h" viewBox="0 0 116 18" aria-hidden style={reverse ? { scale: '-1 1' } : undefined}>
         <path className="ht-flowline" d="M2 9h104" />
         <path className="ht-flowhead" d="M106 4l8 5-8 5z" />
+      </svg>
+      <svg className="ht-conn-v" viewBox="0 0 14 56" preserveAspectRatio="none" aria-hidden>
+        {reverse ? (
+          <>
+            <path className="ht-flowline" d="M7 10V56" />
+            <path className="ht-flowhead" d="M2 10l5-8 5 8z" />
+          </>
+        ) : (
+          <>
+            <path className="ht-flowline" d="M7 0V46" />
+            <path className="ht-flowhead" d="M2 46l5 8 5-8z" />
+          </>
+        )}
       </svg>
       <span>{label}</span>
     </div>
@@ -630,7 +653,7 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
 
               <div className="ht-stats" data-ht-reveal>
                 {COUNTERS.map((c) => (
-                  <div key={c.label} className={`ht-stat${c.dark ? ' is-dark' : ''}`}>
+                  <div key={c.label} className={`ht-stat${c.dark ? ' is-dark' : ''}${c.text ? ' is-wide' : ''}`}>
                     <b className="ht-num">
                       {c.to !== undefined ? (
                         <>

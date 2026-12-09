@@ -25,6 +25,8 @@ const DESCRIPTION =
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // lets env(safe-area-inset-*) report the notch, so the bar and gutters can clear it
+  viewportFit: 'cover',
   themeColor: '#fbfbfb',
 };
 

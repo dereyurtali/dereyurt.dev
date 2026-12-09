@@ -435,8 +435,10 @@
     min-height: 40px;
   }
 }
-.ht-bar-nav a:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  .ht-bar-nav a:hover {
+    color: var(--fg);
+  }
 }
 .ht-bar-nav a[aria-current] {
   color: var(--info-tx);
@@ -483,8 +485,10 @@
     min-height: 40px;
   }
 }
-.ht-bar-cta:hover {
-  background: #000;
+@media (hover: hover) {
+  .ht-bar-cta:hover {
+    background: #000;
+  }
 }
 .ht-bar-cta:active {
   scale: 0.97;
@@ -538,10 +542,12 @@
   color: var(--fg-2);
   text-decoration: none;
 }
-.ht-foot-row a:hover {
-  color: var(--fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  .ht-foot-row a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 .ht-foot-row a.ht-foot-home {
   color: var(--muted);
@@ -859,6 +865,11 @@
   }
 }
 
+/* vertical connectors only show where diagrams stack (see the < 1100 block) */
+.ht-conn-v {
+  display: none;
+}
+
 /* ---------- AI assistant ---------- */
 
 .ht-video {
@@ -1062,15 +1073,19 @@
   color: #fff;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
 }
-.ht-btn-pri:hover {
-  background: #000;
+@media (hover: hover) {
+  .ht-btn-pri:hover {
+    background: #000;
+  }
 }
 .ht-btn-sec {
   background: rgb(10 10 10 / 0.06);
   color: var(--fg);
 }
-.ht-btn-sec:hover {
-  background: rgb(10 10 10 / 0.1);
+@media (hover: hover) {
+  .ht-btn-sec:hover {
+    background: rgb(10 10 10 / 0.1);
+  }
 }
 
 .ht-foot {
@@ -1078,137 +1093,442 @@
 }
 
 /* ==========================================================================
-   Phones, tablets and short landscape screens (< 1100px). Desktop is untouched.
-   The page is mostly opened from a chat app's in-app browser, so: readable body
-   text without zoom, 44px touch targets, a bar that stays small in landscape.
+   Phones and tablets (< 1100px), ported from the OpenDesign mobile reference
+   (AirMed Kumo). Desktop (>= 1100px) is untouched: every rule below sits in a
+   max-width query, a hover/pointer query, or targets the stacked-only elements.
+   Gates kept from the measured pass: no horizontal overflow, 44px targets,
+   16px body, 13px minimum, bar under 22% of the viewport, safe areas.
    ========================================================================== */
 
 @media (max-width: 1099px) {
   .ht {
+    --gutter: 16px;
+    --pad-l: max(var(--gutter), env(safe-area-inset-left));
+    --pad-r: max(var(--gutter), env(safe-area-inset-right));
+    --section-y: 48px;
+    --tile-pad: 12px;
+    --tile-gap: 8px;
+    --card-pad: 20px;
     font-size: 16px;
     overflow-wrap: break-word;
   }
+
+  /* type scale */
+  .ht-hero h1 {
+    font-size: clamp(36px, 8.5vw + 8px, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    max-width: 12em;
+    margin-top: 16px;
+  }
+  .ht-h2 {
+    font-size: clamp(26px, 4.5vw + 12px, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .ht-lede,
+  .ht-hero .ht-lede {
+    font-size: clamp(17px, 0.6vw + 15px, 19px);
+    line-height: 1.5;
+  }
+  .ht-card h3,
+  .ht-arch .ht-card h3 {
+    font-size: 17px;
+  }
   .ht-card p,
+  .ht-card li,
   .ht-tl li,
+  .ht-step-body strong,
   .ht-step-body span,
   .ht-env p,
-  .ht-env li,
-  .ht-list li,
-  .ht-phase span {
+  .ht-list li {
     font-size: 16px;
   }
   .ht-step-body strong {
-    font-size: 16px;
+    line-height: 1.4;
   }
+  .ht-step-body span {
+    line-height: 1.5;
+  }
+  .ht-phase b,
+  .ht-phase span,
+  .ht-result,
+  .ht-foot-row,
+  .ht-bar-nav a,
+  .ht-bar-cta {
+    font-size: 14px;
+  }
+  .ht-eyebrow,
   .ht-badge,
   .ht-chip,
   .ht-arch-label,
-  .ht-link span {
+  .ht-link span,
+  .ht-stat > span,
+  .ht-tl-date,
+  .ht-sub,
+  .ht-video figcaption {
     font-size: 13px;
+  }
+  .ht-badge {
+    max-width: 100%;
+    min-height: 28px;
+    padding: 4px 10px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .ht-chip {
+    min-height: 28px;
+  }
+
+  /* spacing */
+  .ht-wrap,
+  .ht-bar-row {
+    padding-left: var(--pad-l);
+    padding-right: var(--pad-r);
+  }
+  .ht-section {
+    padding-block: var(--section-y);
+  }
+  .ht-head {
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .ht-hero {
+    padding-top: 48px;
+    padding-bottom: 32px;
+  }
+  .ht-hero .ht-lede {
+    margin-top: 20px;
+  }
+  .ht-hero .ht-stats {
+    margin-top: 32px;
+  }
+  .ht-card {
+    padding: var(--card-pad);
+  }
+  .ht-grid-2,
+  .ht-grid-4,
+  .ht-tl {
+    gap: 12px;
+  }
+
+  /* top bar: opaque, two rows of 44px targets (52 + 48) */
+  .ht-bar,
+  .ht-bar.is-scrolled {
+    background: var(--surface);
+    border-bottom-color: var(--border-soft);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-top: env(safe-area-inset-top);
+  }
+  .ht-mark {
+    min-height: 44px;
+    margin-block: 4px;
   }
   .ht-mark-name {
     font-size: 16px;
   }
-  .ht-foot-row {
-    padding-bottom: calc(28px + env(safe-area-inset-bottom));
-  }
-  .ht-bar-nav a:active {
-    background: var(--surface-warm);
-  }
-
-  /* arrows point down wherever the diagram is stacked */
-  .ht-arch .ht-arrow svg {
-    transform: rotate(90deg);
-  }
-}
-
-/* notched phones in landscape: keep content clear of the cut-outs */
-@media (max-width: 639px) {
-  .ht-bar-row,
-  .ht-wrap {
-    padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
-  }
-}
-@media (min-width: 640px) and (max-width: 1099px) {
-  .ht-bar-row,
-  .ht-wrap {
-    padding-left: max(32px, env(safe-area-inset-left));
-    padding-right: max(32px, env(safe-area-inset-right));
-  }
-}
-
-/* the architecture diagram only runs sideways from 1024px; keep its arrows
-   pointing down in the 900-1023 band where the other flows already turn */
-@media (min-width: 1024px) and (max-width: 1099px) {
-  .ht-arch .ht-arrow svg {
-    transform: none;
-  }
-}
-
-/* touch: every target at least 44px */
-@media (pointer: coarse) {
-  .ht-bar-nav a,
   .ht-bar-cta {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 18px;
+    justify-content: center;
+  }
+  .ht-bar-nav {
+    margin-left: calc(-1 * var(--pad-l));
+    margin-right: calc(-1 * var(--pad-r));
+  }
+  .ht-bar-nav ol {
+    gap: 4px;
+    padding: 0 var(--pad-r) 4px var(--pad-l);
+    overscroll-behavior-x: contain;
+  }
+  .ht-bar-nav li {
+    flex: none;
+  }
+  .ht-bar-nav a {
     min-height: 44px;
   }
   .ht-bar-nav .ht-bar-pill {
     height: 44px;
   }
+  .ht-bar-nav a:active {
+    background: var(--surface-warm);
+  }
+
+  /* stat tiles: 2x2 at every phone and tablet width */
+  .ht-stats,
+  .ht-hero .ht-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tile-gap);
+  }
+  .ht-stat {
+    padding: var(--tile-pad);
+    gap: 4px;
+  }
+  .ht-stat b {
+    font-size: clamp(18px, 3.4vw + 8px, 28px);
+    letter-spacing: -0.02em;
+  }
+  .ht-stat > span {
+    line-height: 1.4;
+  }
+  .ht-stat.is-dark {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  }
+
+  /* result line under each timeline card: success tone, as in the reference */
+  .ht-card .ht-result {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--suc-tx);
+  }
+
+  /* inline "Source" link gets its own 44px line */
+  .ht-inline-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-height: 44px;
+    margin-top: -8px;
+    margin-bottom: -12px;
+  }
+
+  /* video frame */
+  .ht-video {
+    max-width: none;
+    margin-bottom: 32px;
+    border-radius: var(--r);
+    padding: 8px;
+    box-shadow: var(--elev);
+  }
+  .ht-video video {
+    border-radius: var(--r-sm);
+  }
+
+  /* contact buttons: email and showcase full rows, LinkedIn + GitHub halves */
+  .ht-close {
+    gap: 20px;
+  }
+  .ht-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 28rem;
+  }
+  .ht-actions .ht-btn-pri,
+  .ht-actions .ht-btn:last-child {
+    grid-column: 1 / -1;
+  }
+  .ht-btn {
+    min-height: 48px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  /* footer: stacked on phones */
+  .ht-foot-row {
+    display: grid;
+    gap: 8px;
+    padding-block: 24px calc(24px + env(safe-area-inset-bottom));
+  }
+  .ht-foot-row ul {
+    column-gap: 20px;
+  }
   .ht-foot-row a {
     min-height: 44px;
     min-width: 44px;
-    justify-content: center;
-  }
-  .ht-inline-link {
-    display: inline-block;
-    padding-block: 12px;
-    margin-block: -12px;
-    padding-inline: 4px;
-    margin-inline: -4px;
   }
 }
 
-/* short landscape phones: one row, so the bar never eats the screen */
-@media (max-width: 1099px) and (max-height: 500px) {
+@media (max-width: 359.98px) {
+  .ht-stat.is-wide {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 360px) and (max-width: 1099px) {
+  .ht {
+    --tile-gap: 12px;
+  }
+}
+@media (min-width: 390px) and (max-width: 1099px) {
+  .ht {
+    --tile-pad: 16px;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .ht {
+    --gutter: 32px;
+    --section-y: 64px;
+    --card-pad: 24px;
+  }
+  .ht-hero {
+    padding-top: 64px;
+  }
+  .ht-grid-2,
+  .ht-grid-4,
+  .ht-tl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ht-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: none;
+    gap: 10px;
+  }
+  .ht-btn {
+    min-height: 44px;
+  }
+  .ht-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .ht {
+    --section-y: 72px;
+  }
+}
+/* phones and small tablets: content column of the reference (768) */
+@media (max-width: 899px) {
+  .ht-wrap {
+    max-width: 768px;
+  }
+  .ht-tl .ht-card {
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .ht-tl ul {
+    align-content: start;
+  }
+}
+/* decorative blurred fields: off on phones */
+@media (max-width: 599px) {
+  .ht-fields {
+    display: none;
+  }
+}
+
+/* step flows: one continuous left rail below the horizontal breakpoint */
+@media (max-width: 959px) {
+  .ht-step {
+    padding-bottom: 20px;
+  }
+  .ht-step-dot {
+    box-shadow: 0 0 0 4px var(--surface);
+  }
+  .ht-step-body {
+    padding-top: 2px;
+  }
+}
+
+/* stacked diagrams: cards in one column joined by a short vertical connector on
+   the cards' inner left edge; the sideways arrows and the 116px flow glyph hide */
+@media (max-width: 1023px) {
+  .ht-arch,
+  .ht-map {
+    gap: 0;
+  }
+  .ht-arch .ht-arrow,
+  .ht-map .ht-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 40px;
+    margin: 0;
+    padding: 0 0 0 calc(var(--card-pad) + 24px);
+    text-align: left;
+  }
+  .ht-map .ht-link {
+    min-height: 56px;
+    padding-block: 8px;
+  }
+  .ht-arch .ht-arrow-h,
+  .ht-map .ht-link-h {
+    display: none;
+  }
+  .ht-arch .ht-conn-v,
+  .ht-map .ht-conn-v {
+    display: block;
+    position: absolute;
+    left: calc(var(--card-pad) + 1px);
+    top: 0;
+    width: 14px;
+    height: 100%;
+    margin: 0;
+    transform: none;
+    overflow: visible;
+  }
+}
+@media (max-width: 899px) {
+  .ht-envs {
+    gap: 0;
+  }
+  .ht-envs .ht-arrow {
+    position: relative;
+    display: block;
+    min-height: 40px;
+  }
+  .ht-envs .ht-arrow-h {
+    display: none;
+  }
+  .ht-envs .ht-conn-v {
+    display: block;
+    position: absolute;
+    left: calc(var(--card-pad) + 1px);
+    top: 0;
+    width: 14px;
+    height: 100%;
+    margin: 0;
+    transform: none;
+    overflow: visible;
+  }
+}
+.ht-conn-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.ht-conn-head {
+  fill: var(--muted);
+}
+.ht-conn-v .ht-flowline {
+  vector-effect: non-scaling-stroke;
+}
+
+/* short landscape phones: one 52px row */
+@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .ht-bar-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'mark nav cta';
   }
-  .ht-mark {
-    min-height: 48px;
-  }
   .ht-bar-nav {
-    margin-inline: 0;
+    margin: 0;
   }
   .ht-bar-nav ol {
-    padding: 0 8px;
+    padding: 4px 12px;
     align-items: center;
-  }
-  .ht-hero {
-    padding-top: 40px;
   }
 }
 
-/* narrow phones: stat tiles become one compact row each, so long values
-   like "6:01 → 3:16" or "3 languages" never have to break */
-@media (max-width: 419px) {
-  .ht-stats,
-  .ht-hero .ht-stats {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+/* touch devices at any width: 44px targets */
+@media (pointer: coarse) {
+  .ht-bar-nav a,
+  .ht-bar-cta,
+  .ht-foot-row a {
+    min-height: 44px;
   }
-  .ht-stat {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    padding: 14px 16px;
-  }
-  .ht-stat b {
-    flex: none;
-    font-size: 24px;
-  }
-  .ht-stat > span {
-    font-size: 14px;
+  .ht-bar-nav .ht-bar-pill {
+    height: 44px;
   }
 }
