@@ -15,9 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/cansat-stabilization', priority: 0.6 },
   ];
 
+  // Pages rebuilt in the AirMed Kumo language were last changed in December 2026.
+  const updated: Record<string, string> = { '': '2026-12-09', '/healthtech': '2026-12-09' };
+
   return routes.map(({ path, priority }) => ({
     url: `${SITE}${path}`,
-    lastModified: new Date('2026-08-22'),
+    lastModified: new Date(updated[path] ?? '2026-08-22'),
     changeFrequency: 'monthly' as const,
     priority,
   }));
