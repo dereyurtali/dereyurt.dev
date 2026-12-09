@@ -4,8 +4,8 @@ import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useGSAP } from '@gsap/react';
 import { gsap, ScrollTrigger } from '@/lib/animation';
-import SiteHeader, { HOME_NAV } from '@/components/SiteHeader';
 import { lenisScrollTo } from '@/components/SmoothScroll';
+import TopBar from '@/components/healthtech/TopBar';
 
 gsap.registerPlugin(useGSAP);
 
@@ -15,12 +15,11 @@ const TOC = [
   { id: 'timeline', label: 'Timeline' },
   { id: 'airmed', label: 'AirMed' },
   { id: 'assistant', label: 'AI assistant' },
-  { id: 'trust', label: 'Trust & privacy' },
-  { id: 'delivery', label: 'Laptop to clinic' },
+  { id: 'trust', label: 'Privacy' },
+  { id: 'delivery', label: 'Delivery' },
   { id: 'onboarding', label: 'New clinic' },
-  { id: 'operations', label: 'Operating remotely' },
+  { id: 'operations', label: 'Operations' },
   { id: 'engineering', label: 'Engineering' },
-  { id: 'contact', label: 'Contact' },
 ] as const;
 
 const JOURNEY = [
@@ -179,12 +178,13 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
       const el = root.current!;
 
       // Active anchor in the section nav. Cheap: fires only on boundary crossings.
-      TOC.forEach(({ id }) => {
+      [...TOC.map((t) => t.id), 'contact'].forEach((id) => {
         const section = el.querySelector<HTMLElement>(`#${id}`);
         if (!section) return;
         ScrollTrigger.create({
           trigger: section,
-          start: 'top 40%',
+          // The last section is short and can never reach 40% of the viewport.
+          start: id === 'contact' ? 'top 85%' : 'top 40%',
           end: 'bottom 40%',
           onToggle: (self) => setActive((cur) => (self.isActive ? id : cur === id ? '' : cur)),
         });
@@ -264,21 +264,40 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
     { scope: root }
   );
 
-  const jump = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
-    const target = document.getElementById(id);
-    if (!target) return;
+  // Lenis would lerp a native hash jump straight back, so anchors scroll through it.
+  // The offset is the bar's real height, which differs between one and two rows.
+  const jump = (e: MouseEvent<HTMLAnchorElement>, id: string | null) => {
     e.preventDefault();
-    const y = target.getBoundingClientRect().top + window.scrollY - 88;
-    lenisScrollTo(y);
-    history.replaceState(null, '', `#${id}`);
+    const bar = root.current?.querySelector<HTMLElement>('.ht-bar')?.offsetHeight ?? 64;
+    const target = id ? document.getElementById(id) : null;
+    // Land on the section's heading, not its top padding, so the title sits just under the bar.
+    const anchor = target?.querySelector<HTMLElement>('.ht-head, .ht-close') ?? target;
+    // offsetTop, not getBoundingClientRect: a heading that has not revealed yet is still
+    // translated down by its entrance tween, which would land the jump short.
+    let y = 0;
+    if (anchor && root.current) {
+      let top = 0;
+      let n: HTMLElement | null = anchor;
+      while (n && n !== root.current) {
+        top += n.offsetTop;
+        n = n.offsetParent as HTMLElement | null;
+      }
+      y = root.current.getBoundingClientRect().top + window.scrollY + top - bar - 32;
+    }
+    lenisScrollTo(Math.max(0, y));
+    history.replaceState(null, '', id ? `#${id}` : window.location.pathname);
+    if (target) target.focus({ preventScroll: true });
   };
 
   return (
-    <div ref={root}>
-      <SiteHeader items={HOME_NAV} />
+    <div ref={root} className={`ht ${fontClass}`}>
+      <a className="ht-skip" href="#ht-main" onClick={(e) => jump(e, 'ht-main')}>
+        Skip to content
+      </a>
+      <TopBar links={TOC} active={active} onJump={jump} />
 
-      <div className={`ht ${fontClass}`}>
-        <main>
+      <div>
+        <main id="ht-main" tabIndex={-1}>
           {/* ---------------------------------------------------------- hero */}
           <section className="ht-hero" aria-labelledby="ht-title">
             <div className="ht-fields" aria-hidden>
@@ -321,19 +340,6 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
               </div>
             </div>
           </section>
-
-          {/* ---------------------------------------------------------- section nav */}
-          <nav className="ht-toc" aria-label="On this page">
-            <ol>
-              {TOC.map(({ id, label }) => (
-                <li key={id}>
-                  <a href={`#${id}`} onClick={(e) => jump(e, id)} aria-current={active === id ? 'true' : undefined}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
 
           {/* ---------------------------------------------------------- timeline */}
           <section id="timeline" className="ht-section" aria-labelledby="h-timeline">
@@ -921,19 +927,31 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
         </main>
       </div>
 
-      <footer className="border-t border-line px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-6">
-          <Link href="/#work" className="label label-link underline-offset-4 transition-colors hover:text-signal hover:underline">
-            ← BACK TO WORK
-          </Link>
-          <div className="flex flex-wrap gap-8">
-            <Link href="/airmed" className="label label-link transition-colors hover:text-signal">
-              THE AIRMED PIPELINE →
-            </Link>
-            <a href="mailto:ali@dereyurt.dev" className="label label-link transition-colors hover:text-signal">
-              ALI@DEREYURT.DEV
-            </a>
-          </div>
+      <footer className="ht-foot">
+        <div className="ht-wrap ht-foot-row">
+          <p>
+            © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Ali Dereyurt
+          </p>
+          <ul>
+            <li>
+              <a href="mailto:ali@dereyurt.dev">ali@dereyurt.dev</a>
+            </li>
+            <li>
+              <a href="https://www.linkedin.com/in/alidereyurt/" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/dereyurtali" target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </li>
+            <li>
+              <Link href="/" className="ht-foot-home">
+                ali.dereyurt.dev
+              </Link>
+            </li>
+          </ul>
         </div>
       </footer>
     </div>
