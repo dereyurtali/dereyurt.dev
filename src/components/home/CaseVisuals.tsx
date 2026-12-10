@@ -107,10 +107,10 @@ export function TeamVisual() {
   const stats: [string, string][] = [
     ['30+', 'team members led'],
     ['4', 'years as team lead'],
-    ['2', 'national finals'],
+    ['2', 'finals, best result 9th'],
   ];
   return (
-    <div className="hm-viz hm-viz-stats" role="img" aria-label="Model-satellite team: more than 30 members, led for four years, two national finals">
+    <div className="hm-viz hm-viz-stats" role="img" aria-label="Model-satellite team: more than 30 members, led for four years, two finals with a best result of 9th place">
       <span className="hm-viz-kicker">Türksat Model Satellite Competition</span>
       <div className="hm-viz-stat-row">
         {stats.map(([v, l]) => (

@@ -311,10 +311,10 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
                 <div className="hm-case-body">
                   <p className="hm-case-kicker">Health tech · 2026 to now</p>
                   <h3>AirMed: a hospital system with an AI agent</h3>
-                  <p className="hm-case-outcome"><strong>Live 24/7</strong> at the first hospital of a Central Asian chain. A second hospital is signed.</p>
+                  <p className="hm-case-outcome"><strong>Live 24/7</strong> at the first hospital of a Central Asian chain, with 50+ patient visits a day. A second hospital is signed.</p>
                   <ul className="hm-facts">
                     <li>Full patient journey and ERP for 10 staff roles in 3 languages</li>
-                    <li>AI agent with tool use, human handoff and a full audit log</li>
+                    <li>AI agent handling 500+ patient conversations a month, with human handoff and a full audit log</li>
                     <li>9,000+ automated tests; patient data never leaves the hospital</li>
                   </ul>
                   <div className="hm-case-links">
@@ -381,7 +381,7 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
                 <div className="hm-case-body">
                   <p className="hm-case-kicker">Aerospace · Türksat and TALIA Aerospace</p>
                   <h3>Satellite ground station and a model-satellite team</h3>
-                  <p className="hm-case-outcome">Led a <strong>30+ member team for four years</strong> in the Türksat Model Satellite Competition, with two national finals.</p>
+                  <p className="hm-case-outcome">Led a <strong>30+ member team for four years</strong> in the Türksat Model Satellite Competition, reaching the finals twice; best result 9th place.</p>
                   <ul className="hm-facts">
                     <li>Real-time telemetry monitoring software at Türksat, in Java with MySQL logging</li>
                     <li>Planning and coordination across hardware, software and mission teams</li>
@@ -414,7 +414,7 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
                 <span className="hm-tl-date">Oct 2025 – Present</span>
                 <span className="hm-tl-role">AI and Software Engineer (Remote)</span>
                 <span className="hm-tl-org">International eye hospital · Remote</span>
-                <p className="hm-tl-line-text">Automated patient communication with LLM agents (90%+ less manual work), then built AirMed and its AI agent, now live at a Central Asian hospital chain.</p>
+                <p className="hm-tl-line-text">Automated patient communication with LLM agents (90%+ less manual work), then built AirMed and its AI agent: live since November 2026, used by 25+ staff.</p>
               </li>
               <li className="hm-tl-item" data-reveal>
                 <span className="hm-tl-date">Feb 2026 – Mar 2026</span>
@@ -444,7 +444,7 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
                 <span className="hm-tl-date">Four years</span>
                 <span className="hm-tl-role">Founder and Team Lead</span>
                 <span className="hm-tl-org">TALIA Aerospace</span>
-                <p className="hm-tl-line-text">Led a 30+ member multidisciplinary team in the Türksat Model Satellite Competition; two national finals.</p>
+                <p className="hm-tl-line-text">Led a 30+ member multidisciplinary team in the Türksat Model Satellite Competition; two finals, best result 9th place.</p>
               </li>
               <li className="hm-tl-item" data-reveal>
                 <span className="hm-tl-date">2018 – 2026</span>
