@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, ScrollTrigger } from '@/lib/animation';
 import { lenisScrollTo } from '@/components/SmoothScroll';
+import { SiteBar, SiteFooter } from '@/components/site/SiteChrome';
 import { AssistantVisual, CanVisual, FitVisual, RoughnessVisual, TeamVisual } from '@/components/home/CaseVisuals';
 
 gsap.registerPlugin(useGSAP);
@@ -202,34 +203,7 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
         <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/></symbol>
       </svg>
 
-      <header className="hm-bar" id="top">
-        <div className="hm-wrap hm-bar-inner">
-          <a className="hm-wordmark" href="#top">Ali Dereyurt</a>
-          <nav className="hm-nav" aria-label="Sections">
-            <span className="hm-nav-pill" aria-hidden></span>
-            <a href="#work" data-nav="work" aria-current={active === 'work' ? 'true' : undefined}>Work</a>
-            <a href="#experience" data-nav="experience" aria-current={active === 'experience' ? 'true' : undefined}>Experience</a>
-            <a href="#research" data-nav="research" aria-current={active === 'research' ? 'true' : undefined}>Research</a>
-            <a href="#skills" data-nav="skills" aria-current={active === 'skills' ? 'true' : undefined}>Skills</a>
-          </nav>
-          <div className="hm-bar-actions">
-            <details className="hm-m-nav">
-              <summary aria-label="Sections">
-                <svg className="hm-od-icon hm-icon-open" aria-hidden><use href="#i-menu"/></svg>
-                <svg className="hm-od-icon hm-icon-close" aria-hidden><use href="#i-close"/></svg>
-              </summary>
-              <nav className="hm-m-panel" aria-label="Sections">
-                <a href="#what" data-nav="what" aria-current={active === 'what' ? 'true' : undefined}>What I Do</a>
-                <a href="#work" data-nav="work" aria-current={active === 'work' ? 'true' : undefined}>Work</a>
-                <a href="#experience" data-nav="experience" aria-current={active === 'experience' ? 'true' : undefined}>Experience</a>
-                <a href="#research" data-nav="research" aria-current={active === 'research' ? 'true' : undefined}>Research</a>
-                <a href="#skills" data-nav="skills" aria-current={active === 'skills' ? 'true' : undefined}>Skills</a>
-              </nav>
-            </details>
-            <a className="hm-btn hm-btn-ink hm-btn-contact" href="#contact">Contact</a>
-          </div>
-        </div>
-      </header>
+      <SiteBar prefix="hm" home active={active} />
 
       <main id="main" tabIndex={-1}>
 
@@ -437,22 +411,16 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
               <span className="hm-tl-line" aria-hidden></span>
               <ol className="hm-tl-list" aria-label="Experience, newest first">
               <li className="hm-tl-item" data-reveal>
-                <span className="hm-tl-date">Jan 2026 – Present</span>
-                <span className="hm-tl-role">Founder and AI Engineer</span>
-                <span className="hm-tl-org">DNA Software Solutions · Istanbul</span>
-                <p className="hm-tl-line-text">Built AirMed and its AI agent, took it live at a Central Asian hospital chain and owned the full lifecycle.</p>
+                <span className="hm-tl-date">Oct 2025 – Present</span>
+                <span className="hm-tl-role">AI and Software Engineer (Remote)</span>
+                <span className="hm-tl-org">International eye hospital · Remote</span>
+                <p className="hm-tl-line-text">Automated patient communication with LLM agents (90%+ less manual work), then built AirMed and its AI agent, now live at a Central Asian hospital chain.</p>
               </li>
               <li className="hm-tl-item" data-reveal>
                 <span className="hm-tl-date">Feb 2026 – Mar 2026</span>
                 <span className="hm-tl-role">Embedded Software Intern, R&amp;D</span>
                 <span className="hm-tl-org">ASPİLSAN Enerji · Ankara</span>
                 <p className="hm-tl-line-text">Built a real-time CAN bus analysis tool for battery management systems in C++17 and Qt 6.</p>
-              </li>
-              <li className="hm-tl-item" data-reveal>
-                <span className="hm-tl-date">Oct 2025 – Jan 2026</span>
-                <span className="hm-tl-role">Software Developer, AI Automation</span>
-                <span className="hm-tl-org">An international eye hospital · Remote contract</span>
-                <p className="hm-tl-line-text">Automated patient communication with LLM agents: 90%+ less manual work and 24/7 support.</p>
               </li>
               <li className="hm-tl-item" data-reveal>
                 <span className="hm-tl-date">Aug 2024 – Feb 2025</span>
@@ -574,17 +542,7 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
         </section>
       </main>
 
-      <footer className="hm-footer">
-        <div className="hm-wrap hm-footer-inner">
-          <p>© 2026 Ali Dereyurt</p>
-          <nav aria-label="Site">
-            <a href="/healthtech">Health Tech</a>
-            <a href="/research">Research</a>
-            <a href="/cv">CV</a>
-            <a href="#top">Back to Top</a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter prefix="hm" label="Site" />
     </div>
   );
 }

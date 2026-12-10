@@ -49,6 +49,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
 
+  // The old /airmed pipeline page is folded into /healthtech.
+  async redirects() {
+    return [{ source: "/airmed", destination: "/healthtech", permanent: true }];
+  },
+
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

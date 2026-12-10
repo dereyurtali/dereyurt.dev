@@ -6,7 +6,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     { path: '', priority: 1 },
     { path: '/research', priority: 0.9 },
-    { path: '/airmed', priority: 0.8 },
     { path: '/healthtech', priority: 0.9 },
     { path: '/parameter', priority: 0.8 },
     { path: '/cv', priority: 0.8 },
@@ -15,8 +14,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/cansat-stabilization', priority: 0.6 },
   ];
 
-  // Pages rebuilt in the AirMed Kumo language were last changed in December 2026.
-  const updated: Record<string, string> = { '': '2026-12-09', '/healthtech': '2026-12-09' };
+  // Every page was rebuilt in the AirMed Kumo language in December 2026.
+  const updated: Record<string, string> = {
+    '': '2026-12-09',
+    '/healthtech': '2026-12-09',
+    '/research': '2026-12-10',
+    '/parameter': '2026-12-10',
+    '/cansat-stabilization': '2026-12-10',
+    '/turksat-muy-2021': '2026-12-10',
+    '/turksat-muy-2022': '2026-12-10',
+    '/cv': '2026-12-10',
+  };
 
   return routes.map(({ path, priority }) => ({
     url: `${SITE}${path}`,

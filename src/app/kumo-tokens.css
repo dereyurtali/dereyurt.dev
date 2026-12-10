@@ -4,6 +4,7 @@
  * stay with each page, since a clinic-detail page and a landing page differ there.
  */
 .ht,
+.sp,
 .hm {
   --bg: #fbfbfb;
   --surface: #ffffff;

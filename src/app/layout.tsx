@@ -1,41 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 
-/**
- * Two families, three roles.
- *
- * Archivo is a variable grotesque with both a weight and a width axis, so the
- * condensed poster headings and the body text come from one superfamily — the
- * contrast is proportion and weight, not two competing designs. It also replaces
- * Anton, which shipped a single 400 weight and therefore fell apart at the small
- * sizes the "display" class is used at (project rows, CV entries).
- *
- * latin-ext is required: ASPİLSAN, TÜBİTAK, Vakıf and Zülaloğlu all live there.
- */
-const archivo = Archivo({
-  subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 const SITE = "https://ali.dereyurt.dev";
 const DESCRIPTION =
-  "Computer engineer working on satellite and ground systems, embedded software and control — telemetry software, CAN bus tooling, and additive manufacturing research accepted to IAC 2026.";
+  "AI engineer in Istanbul: a hospital system with an AI agent in production, machine learning research, and embedded and aerospace R&D.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "Ali Dereyurt — Computer Engineer",
+    default: "Ali Dereyurt — AI Engineer",
     template: "%s — Ali Dereyurt",
   },
   description: DESCRIPTION,
@@ -47,16 +21,15 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE,
     siteName: "Ali Dereyurt",
-    title: "Ali Dereyurt — Computer Engineer",
+    title: "Ali Dereyurt — AI Engineer",
     description: DESCRIPTION,
     locale: "en_US",
-    images: [{ url: "/videos/fig-satellite-poster.jpg", width: 1280, height: 720, alt: "Ali Dereyurt — computer engineer" }],
+    // Each page brings its own share image (opengraph-image.tsx next to it).
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ali Dereyurt — Computer Engineer",
+    title: "Ali Dereyurt — AI Engineer",
     description: DESCRIPTION,
-    images: ["/videos/fig-satellite-poster.jpg"],
   },
   robots: {
     index: true,
@@ -65,40 +38,25 @@ export const metadata: Metadata = {
   },
 };
 
-/**
- * Search engines otherwise have no way to connect this site to the studio the
- * work actually ships from — sameAs/worksFor makes ali.dereyurt.dev ⇄ dnasoft.co
- * one identity rather than two unrelated domains.
- */
 const PERSON_LD = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Ali Dereyurt",
   url: SITE,
-  jobTitle: "Computer Engineer",
+  jobTitle: "AI Engineer",
   description: DESCRIPTION,
   address: { "@type": "PostalAddress", addressLocality: "Istanbul", addressCountry: "TR" },
   email: "mailto:ali@dereyurt.dev",
   sameAs: [
     "https://github.com/dereyurtali",
     "https://www.linkedin.com/in/alidereyurt/",
-    "https://dnasoft.co",
   ],
-  worksFor: {
-    "@type": "Organization",
-    name: "DNA Software Solutions",
-    url: "https://dnasoft.co",
-    email: "mailto:hello@dnasoft.co",
-    description:
-      "Software studio building AI-native products, multi-tenant SaaS and regulated healthcare systems.",
-  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5,
-  themeColor: "#f7f8f4",
+  themeColor: "#fbfbfb",
 };
 
 export default function RootLayout({
@@ -107,7 +65,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: the project pages mark <html> with a class before
+    // first paint (see ProjectPage), which React would otherwise report as a mismatch.
+    <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
         <script
           type="application/ld+json"

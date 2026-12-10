@@ -353,7 +353,7 @@ export default function HealthtechPage({ fontClass }: { fontClass: string }) {
                   </p>
                   <h3>AirMed hospital system</h3>
                   <ul>
-                    <li>Built with one other engineer at DNA Software Solutions.</li>
+                    <li>Built in a two-person team.</li>
                     <li>Runs on the hospital&rsquo;s own server.</li>
                   </ul>
                   <p className="ht-result">1 hospital live · 1 signed</p>
