@@ -4,7 +4,7 @@ import { inter } from '@/lib/inter';
 import '../kumo-tokens.css';
 import './home.css';
 
-const TITLE = 'Ali Dereyurt — AI Engineer';
+const TITLE = 'Ali Dereyurt — Computer Engineer';
 const DESCRIPTION =
   'I build AI systems and take them to production: a hospital system with an AI agent, machine learning research, and embedded and aerospace R&D.';
 

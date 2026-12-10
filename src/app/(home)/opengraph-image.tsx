@@ -39,7 +39,7 @@ export default function OpengraphImage() {
             }}
           >
             <div style={{ width: 10, height: 10, borderRadius: 999, background: '#0f6b3f' }} />
-            AI Engineer · Istanbul
+            Computer Engineer · Istanbul
           </div>
         </div>
 

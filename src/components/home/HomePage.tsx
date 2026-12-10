@@ -212,9 +212,9 @@ export default function HomePage({ fontClass }: { fontClass: string }) {
           <div className="hm-hero-light" aria-hidden></div>
           <div className="hm-wrap">
             <div className="hm-hero-inner">
-              <p className="hm-hero-kicker" data-reveal>AI Engineer · Istanbul</p>
+              <p className="hm-hero-kicker" data-reveal>Computer Engineer · Istanbul</p>
               <h1 id="hero-title" data-reveal>I build AI systems and take them to production.</h1>
-              <p className="hm-hero-sub" data-reveal>Today that is a hospital system with an AI agent, live around the clock at a Central Asian hospital chain, built on machine learning research, embedded and aerospace R&amp;D, and years of leading teams.</p>
+              <p className="hm-hero-sub" data-reveal>I work across AI systems, embedded software and satellite ground systems. Today that means a hospital system with an AI agent, live around the clock. Before it: R&amp;D at ASPİLSAN and Türksat, machine learning research, and four years leading a model-satellite team.</p>
               <div className="hm-hero-actions" data-reveal>
                 <a className="hm-btn hm-btn-ink" href="/healthtech">See the health tech work <svg className="hm-od-icon" aria-hidden><use href="#i-arrow"/></svg></a>
                 <a className="hm-btn hm-btn-ghost" href="/Ali-Dereyurt-CV.pdf" download>Download CV <svg className="hm-od-icon" aria-hidden><use href="#i-download"/></svg></a>

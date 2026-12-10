@@ -4,12 +4,12 @@ import SmoothScroll from "@/components/SmoothScroll";
 
 const SITE = "https://ali.dereyurt.dev";
 const DESCRIPTION =
-  "AI engineer in Istanbul: a hospital system with an AI agent in production, machine learning research, and embedded and aerospace R&D.";
+  "Computer engineer in Istanbul: AI systems in production, embedded software, satellite ground systems and machine learning research.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: "Ali Dereyurt — AI Engineer",
+    default: "Ali Dereyurt — Computer Engineer",
     template: "%s — Ali Dereyurt",
   },
   description: DESCRIPTION,
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE,
     siteName: "Ali Dereyurt",
-    title: "Ali Dereyurt — AI Engineer",
+    title: "Ali Dereyurt — Computer Engineer",
     description: DESCRIPTION,
     locale: "en_US",
     // Each page brings its own share image (opengraph-image.tsx next to it).
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ali Dereyurt — AI Engineer",
+    title: "Ali Dereyurt — Computer Engineer",
     description: DESCRIPTION,
   },
   robots: {
@@ -43,7 +43,7 @@ const PERSON_LD = {
   "@type": "Person",
   name: "Ali Dereyurt",
   url: SITE,
-  jobTitle: "AI Engineer",
+  jobTitle: "Computer Engineer",
   description: DESCRIPTION,
   address: { "@type": "PostalAddress", addressLocality: "Istanbul", addressCountry: "TR" },
   email: "mailto:ali@dereyurt.dev",
